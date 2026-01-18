@@ -6,7 +6,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 
 /**
- * @author 1yong
+ * @author xgr
  */
 public interface UserRepository extends CrudRepository<User,Long> {
 

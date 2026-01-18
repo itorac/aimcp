@@ -18,7 +18,7 @@ import javax.annotation.Resource;
 import java.util.*;
 
 /**
- * @author 1yong
+ * @author xgr
  */
 @RestController
 @RequestMapping("/api/user")

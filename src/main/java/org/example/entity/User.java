@@ -8,7 +8,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 
 /**
- * @author 1yong
+ * @author xgr
  */
 @Data
 @NoArgsConstructor
