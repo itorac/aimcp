@@ -1,0 +1,61 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: test11
+  main:
+    allow-bean-definition-overriding: false
+  jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+  shardingsphere:
+    mode: #模式配置
+      type: Standalone # Standalone 单机模式 Cluster 集群模式
+      repository:
+        type: JDBC
+    props:
+      sql-show: true
+    datasource:
+      names: ds0,ds1
+      ds0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://127.0.0.1:3306/flowable1?useUnicode=true&characterEncoding=utf8&tinyInt1isBit=false&allowPublicKeyRetrieval=false&useSSL=false&serverTimezone=GMT&nullCatalogMeansCurrent=true
+        username: root
+        password: 123456
+      ds1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://127.0.0.1:3306/flowable2?useUnicode=true&characterEncoding=utf8&tinyInt1isBit=false&allowPublicKeyRetrieval=false&useSSL=false&serverTimezone=GMT&nullCatalogMeansCurrent=true
+        username: root
+        password: 123456
+    rules: #规则配置
+      sharding:
+        tables:
+          t_order: #分库分表的物理表名
+            actual-data-nodes: ds${0..1}.t_order_${0..9} #由数据源名 + 表名组成，以小数点分隔。多个表以逗号分隔
+            database-strategy: #分库策略
+              standard: #取值范围：standard 单分片键，complex 多分片键，hint 分配策略
+                sharding-column: user_id # 分片列名称
+                sharding-algorithm-name: db_name #分片算法名称
+            table-strategy: #分表策略
+              standard: #取值范围：standard 单分片键，complex 多分片键，hint 分配策略
+                sharding-column: user_id # 分片列名称
+                sharding-algorithm-name: order_name #分片算法名称
+        sharding-algorithms:
+          db_name: #数据库的分片算法名称
+            type: INLINE
+            props:
+              algorithm-expression: ds$->{(user_id % 20).intdiv(10)}
+          order_name: #表的分片算法名称
+            type: INLINE
+            props:
+              # user_id % 10 以便于获取到0、1、2...9 几个余数，以便于拼接t_order_0，t_order_1，t_order_2...t_order_9
+              algorithm-expression: t_order_$->{user_id % 10}
+    #        binding-tables: #绑定表，表示他们共享相同的分配策略和算法
+    #        broadcast-tables: #定义广播表，表示他的数据会被复制到所有的数据库中
